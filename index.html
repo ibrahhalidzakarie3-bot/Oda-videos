@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oda - Administration</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,Segoe UI,sans-serif;background:#eef1f6;color:#111827;padding-bottom:84px}
+header{background:#fff;border-bottom:1px solid #e5e7eb;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lg{font-size:34px;font-weight:900;line-height:.95;letter-spacing:-1px}.lg b{display:block;color:#f5b800}
+.bd{background:#fff3c4;border:1px solid #f5b800;border-radius:20px;padding:5px 14px;font-weight:800;font-size:14px}
+.bk{background:#111827;color:#fff;border:0;border-radius:12px;padding:9px 16px;font-size:15px;font-weight:600}
+main{padding:22px 16px;max-width:760px;margin:auto}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.5px}.sub{color:#6b7280;margin:0 0 18px;font-size:17px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.st{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:18px}.st b{font-size:34px;display:block}.st small{color:#6b7280;font-size:15px}
+.cd{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:16px;margin-bottom:12px}
+.cd h3{margin:0 0 6px;font-size:19px}.mut{color:#6b7280;font-size:14px}
+.srch{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:13px 16px;font-size:16px;margin-bottom:14px;background:#fff}
+.row{display:flex;gap:12px;align-items:center}.row>div{flex:1;min-width:0}.row>.th,.row>.av{flex:none}
+.row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th{width:64px;height:84px;border-radius:12px;background:#111 center/cover;flex:none;position:relative;overflow:hidden}
+.th video{width:100%;height:100%;object-fit:cover}
+.av{width:44px;height:44px;border-radius:50%;background:#fff3c4;color:#8a6400;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.b{border:1px solid #d1d5db;background:#fff;border-radius:11px;padding:8px 13px;font-size:14px;font-weight:700}
+.b.y{background:#f5b800;border-color:#f5b800}.b.r{color:#b91c1c;border-color:#fecaca;background:#fef2f2}.b.g{color:#047857;border-color:#a7f3d0;background:#ecfdf5}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#f3f4f6;margin-right:4px}
+.tag.r{background:#fee2e2;color:#b91c1c}.tag.y{background:#fff3c4;color:#8a6400}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:11px 2px 10px;font-size:12px;font-weight:700;color:#6b7280}
+nav button i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}nav button.on{color:#111827;box-shadow:inset 0 3px #f5b800}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.ov[hidden]{display:none}.bx{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:380px}
+.bx input{width:100%;border:1px solid #d1d5db;border-radius:12px;padding:12px;font-size:16px;margin:6px 0}
+.bx h2{margin:0 0 8px}.msg{color:#b91c1c;font-size:14px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:20}
+#toast[hidden]{display:none}.emp{text-align:center;color:#6b7280;padding:30px 10px}
+</style></head><body>
+<header><div class="lg">ODA<b>ADMIN</b></div><span class="bd" id="bd">Déconnecté</span><button class="bk" id="rf" type="button">Actualiser</button></header>
+<main id="m"></main>
+<nav id="nv"><button data-t="a" class="on"><i>🏠</i>Accueil</button><button data-t="v"><i>🎬</i>Vidéos</button><button data-t="c"><i>👤</i>Comptes</button><button data-t="s"><i>🏪</i>Vendeurs</button></nav>
+<div class="ov" id="ls" hidden><div class="bx"><h2>Connexion admin</h2><input id="lm" type="email" placeholder="E-mail" autocomplete="username"><input id="lp" type="password" placeholder="Mot de passe" autocomplete="current-password"><div class="msg" id="lmsg"></div><button class="bk" id="lok" type="button" style="width:100%;padding:13px">Se connecter</button></div></div>
+<div class="ov" id="cn" hidden><div class="bx"><h2 id="cnt"></h2><div id="cnb"></div><div class="bt"><button class="b y" id="cny" type="button">Confirmer</button><button class="b" id="cnn" type="button">Annuler</button></div></div></div>
+<div id="toast" hidden></div>
+<script>
+const U='https://bjapfgvqkuoaqsjtzqbz.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqYXBmZ3Zxa3VvYXFzanR6cWJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2MTU0NjUsImV4cCI6MjEwODE5MTQ2NX0.u4c3TFvk46nXXn4fQf2sUG-ZejAQHefXH1UmQ38ZJTI';
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tok=null,mail='',T='a',VID=[],CL=[],FO=[],REP={},q='';
+try{const s=JSON.parse(localStorage.getItem('oda_admin')||'null');if(s&&s.exp>Date.now()){tok=s.tok;mail=s.mail}}catch(e){}
+const H=x=>Object.assign({apikey:ANON,Authorization:'Bearer '+(tok||ANON),'Content-Type':'application/json'},x||{});
+async function api(p,o){const r=await fetch(U+p,Object.assign({headers:H()},o||{}));const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){if(r.status===401||/jwt|expired/i.test(t)){tok=null;try{localStorage.removeItem('oda_admin')}catch(e){}ouvrir()}throw new Error((j&&(j.message||j.error))||'Erreur '+r.status)}return j}
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)};
+function conf(titre,corps){return new Promise(ok=>{$('cnt').textContent=titre;$('cnb').innerHTML=corps||'';$('cn').hidden=false;
+  const f=v=>{$('cn').hidden=true;ok(v)};$('cny').onclick=()=>f(true);$('cnn').onclick=()=>f(false)})}
+function ouvrir(){$('lmsg').textContent='';$('ls').hidden=false;head()}
+function head(){$('bd').textContent=tok?'Admin - Connecté':'Déconnecté'}
+$('lok').onclick=async()=>{$('lok').disabled=true;$('lmsg').textContent='Connexion...';
+  try{const r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({email:$('lm').value.trim(),password:$('lp').value})});const j=await r.json();
+    if(!r.ok)throw new Error('E-mail ou mot de passe incorrect.');tok=j.access_token;mail=(j.user&&j.user.email)||'';
+    try{localStorage.setItem('oda_admin',JSON.stringify({tok,mail,exp:Date.now()+(j.expires_in||3600)*1000-60000}))}catch(e){}
+    $('ls').hidden=true;$('lp').value='';head();charger()}catch(e){$('lmsg').textContent=e.message}$('lok').disabled=false};
+$('bd').onclick=()=>{if(tok){tok=null;try{localStorage.removeItem('oda_admin')}catch(e){}head();$('m').innerHTML='';ouvrir()}else ouvrir()};
+$('rf').onclick=()=>charger();
+$('nv').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;q='';[...$('nv').children].forEach(x=>x.classList.toggle('on',x===b));rendre()};
+
+async function charger(){
+  if(!tok){ouvrir();return}
+  try{
+    const [v,c,f,r]=await Promise.all([
+      api('/rest/v1/products?select=id,name,description,section,status,video_url,photo,image_url,auteur,client_id,vues,nb_comm,nb_likes,epingle,code,created_at&section=eq.video&order=created_at.desc&limit=500'),
+      api('/rest/v1/rpc/liste_clients',{method:'POST',body:'{}'}).catch(()=>[]),
+      api('/rest/v1/fournisseurs?select=*&order=created_at.desc').catch(()=>[]),
+      api('/rest/v1/video_reports?select=product_id').catch(()=>[])]);
+    VID=v||[];CL=c||[];FO=f||[];REP={};(r||[]).forEach(x=>REP[x.product_id]=(REP[x.product_id]||0)+1);rendre()
+  }catch(e){$('m').innerHTML='<div class="emp">⚠️ '+esc(e.message)+'</div>'}
+}
+const fd=d=>d?new Date(d).toLocaleDateString('fr-FR'):'';
+function rendre(){
+  const m=$('m');
+  if(T==='a'){
+    const act=CL.filter(c=>!c.banned).length,ban=CL.length-act,vis=VID.filter(v=>v.status==='En stock').length,sig=Object.keys(REP).length;
+    m.innerHTML='<h1>Bonjour Admin</h1><p class="sub">Voici ce qui se passe aujourd’hui dans Oda.</p><div class="g">'+
+      [[VID.length,'Vidéos publiées'],[sig,'Vidéos signalées'],[CL.length,'Comptes simples'],[ban,'Comptes suspendus'],[FO.length,'Vendeurs'],[VID.reduce((a,v)=>a+(v.vues||0),0),'Vues au total']].map(x=>'<div class="st"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
+      '<div class="cd"><h3>À surveiller</h3><p class="mut" style="font-size:16px;margin:0">'+(sig?sig+' vidéo(s) signalée(s) : ouvre l’onglet Vidéos pour décider.':'Aucune vidéo signalée pour l’instant.')+'</p></div>';return}
+  const s=q.trim().toLowerCase(),sb='<input class="srch" id="q" placeholder="Rechercher..." value="'+esc(q)+'">';
+  if(T==='v'){
+    let l=VID.filter(v=>!s||(v.name+' '+(v.auteur||'')+' '+(v.description||'')).toLowerCase().includes(s));
+    l.sort((a,b)=>(REP[b.id]||0)-(REP[a.id]||0));
+    m.innerHTML='<h1>Vidéos</h1><p class="sub">'+VID.length+' au total</p>'+sb+(l.length?l.map(v=>{
+      const mk=v.status!=='En stock';
+      return '<div class="cd"><div class="row"><div class="th" style="'+((v.image_url||v.photo)?'background-image:url('+esc(v.image_url||v.photo)+')':'')+'">'+((v.image_url||v.photo)?'':'<video muted preload="metadata" src="'+esc(v.video_url)+'#t=0.3"></video>')+'</div>'+
+      '<div><b>'+esc(v.name)+'</b><div class="mut">par '+esc(v.auteur||'ODA SHOP')+' · '+fd(v.created_at)+'</div>'+
+      '<div class="mut">👁 '+(v.vues||0)+' · ♥ '+(v.nb_likes||0)+' · 💬 '+(v.nb_comm||0)+'</div>'+
+      '<div style="margin-top:5px">'+(REP[v.id]?'<span class="tag r">🚩 '+REP[v.id]+' signalement(s)</span>':'')+(v.epingle?'<span class="tag y">📌 Épinglée</span>':'')+(mk?'<span class="tag">Masquée</span>':'')+'</div></div></div>'+
+      '<div class="bt"><button class="b" data-vo="'+v.id+'">▶ Voir</button><button class="b" data-vm="'+v.id+'">'+(mk?'Réafficher':'Masquer')+'</button><button class="b" data-vc="'+v.id+'">💬 Commentaires</button><button class="b r" data-vd="'+v.id+'">Supprimer</button></div><div id="cm'+v.id+'"></div></div>'}).join(''):'<div class="emp">Aucune vidéo.</div>');
+  }else if(T==='c'){
+    let l=CL.filter(c=>!s||(c.name+' '+(c.phone||'')).toLowerCase().includes(s));
+    m.innerHTML='<h1>Comptes simples</h1><p class="sub">'+CL.length+' compte(s)</p>'+sb+(l.length?l.map(c=>
+      '<div class="cd"><div class="row"><div class="av">'+esc((c.name||'?')[0].toUpperCase())+'</div><div><b>'+esc(c.name)+'</b><div class="mut">'+esc(c.phone||'')+' · inscrit le '+fd(c.created_at)+'</div>'+
+      '<div style="margin-top:5px"><span class="tag">🎬 '+c.nb_videos+' vidéo(s)</span><span class="tag y">🪙 '+(c.coins||0)+'</span>'+(c.banned?'<span class="tag r">Suspendu</span>':'')+'</div></div></div>'+
+      '<div class="bt"><button class="b y" data-cc="'+c.id+'">🪙 Coins</button><button class="b '+(c.banned?'g':'r')+'" data-cs="'+c.id+'">'+(c.banned?'Réactiver':'Suspendre')+'</button></div></div>').join(''):'<div class="emp">Aucun compte.</div>');
+  }else{
+    let l=FO.filter(f=>!s||((f.name||'')+' '+(f.phone||'')+' '+(f.region||'')).toLowerCase().includes(s));
+    m.innerHTML='<h1>Vendeurs</h1><p class="sub">'+FO.length+' vendeur(s)</p>'+sb+(l.length?l.map(f=>
+      '<div class="cd"><div class="row"><div class="av">'+esc((f.name||'?')[0].toUpperCase())+'</div><div><b>'+esc(f.name)+'</b><div class="mut">'+esc(f.phone||'')+(f.region?' · '+esc(f.region):'')+'</div>'+(f.address?'<div class="mut">'+esc(f.address)+'</div>':'')+(f.notes?'<div class="mut">'+esc(f.notes)+'</div>':'')+'<div class="mut">Ajouté le '+fd(f.created_at)+'</div></div></div>'+
+      '<div class="bt">'+(f.phone?'<a class="b g" style="text-decoration:none" href="https://wa.me/'+String(f.phone).replace(/\D/g,'')+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'<button class="b" data-fe="'+f.id+'">Modifier</button><button class="b r" data-fx="'+f.id+'">Supprimer</button></div></div>').join(''):'<div class="emp">Aucun vendeur.</div>');
+  }
+  const qi=$('q');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;rendre();const n=$('q');n.focus();n.setSelectionRange(p,p)};
+}
+$('m').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  try{
+    if(d.vo){const v=VID.find(x=>x.id==d.vo);if(v)window.open(v.video_url,'_blank')}
+    else if(d.vm){const v=VID.find(x=>x.id==d.vm),h=v.status==='En stock';if(!await conf(h?'Masquer cette vidéo ?':'Réafficher cette vidéo ?','<p class="mut">'+esc(v.name)+'</p>'))return;
+      await api('/rest/v1/products?id=eq.'+v.id,{method:'PATCH',body:JSON.stringify({status:h?'Masqué':'En stock'})});v.status=h?'Masqué':'En stock';rendre();toast('✅ Fait')}
+    else if(d.vd){const v=VID.find(x=>x.id==d.vd);if(!await conf('Supprimer cette vidéo ?','<p class="mut">'+esc(v.name)+' — action définitive.</p>'))return;
+      await api('/rest/v1/products?id=eq.'+v.id,{method:'DELETE'});VID=VID.filter(x=>x!==v);rendre();toast('🗑️ Supprimée')}
+    else if(d.vc){const box=$('cm'+d.vc);if(box.innerHTML){box.innerHTML='';return}
+      const l=await api('/rest/v1/video_comments?select=id,author,body,created_at&product_id=eq.'+d.vc+'&order=created_at.desc&limit=100')||[];
+      box.innerHTML=l.length?l.map(c=>'<div class="row" style="padding:8px 0;border-top:1px solid #eee"><div><b>'+esc(c.author)+'</b><span class="mut" style="white-space:normal">'+esc(c.body)+'</span></div><button class="b r" data-cd="'+c.id+'" data-pv="'+d.vc+'">✕</button></div>').join(''):'<p class="mut">Aucun commentaire.</p>'}
+    else if(d.cd){await api('/rest/v1/video_comments?id=eq.'+d.cd,{method:'DELETE'});b.closest('.row').remove();toast('🗑️ Commentaire supprimé')}
+    else if(d.cs){const c=CL.find(x=>x.id===d.cs),s=!c.banned;if(!await conf((s?'Suspendre ':'Réactiver ')+c.name+' ?',s?'<p class="mut">Il ne pourra plus publier.</p>':''))return;
+      await api('/rest/v1/rpc/suspendre_client',{method:'POST',body:JSON.stringify({p_client:c.id,p_suspendre:s})});c.banned=s;rendre();toast('✅ Fait')}
+    else if(d.cc){const c=CL.find(x=>x.id===d.cc);if(!await conf('Coins de '+c.name,'<p class="mut">Solde : '+(c.coins||0)+'. Entre un nombre à ajouter (négatif pour retirer).</p><input id="cin" type="number" inputmode="numeric" placeholder="ex : 50">'))return;
+      const n=parseInt($('cin').value,10);if(!n)return;const r=await api('/rest/v1/rpc/ajouter_coins',{method:'POST',body:JSON.stringify({p_client:c.id,p_delta:n})});c.coins=Number(r);rendre();toast('🪙 Nouveau solde : '+r)}
+    else if(d.fx){const f=FO.find(x=>x.id==d.fx);if(!await conf('Supprimer '+f.name+' ?','<p class="mut">Action définitive.</p>'))return;
+      await api('/rest/v1/fournisseurs?id=eq.'+f.id,{method:'DELETE'});FO=FO.filter(x=>x!==f);rendre();toast('🗑️ Supprimé')}
+    else if(d.fe){const f=FO.find(x=>x.id==d.fe);if(!await conf('Modifier le vendeur','<input id="en" placeholder="Nom" value="'+esc(f.name)+'"><input id="ep" placeholder="Téléphone" value="'+esc(f.phone||'')+'"><input id="ea" placeholder="Adresse" value="'+esc(f.address||'')+'"><input id="eo" placeholder="Notes" value="'+esc(f.notes||'')+'">'))return;
+      const ch={name:$('en').value.trim()||f.name,phone:$('ep').value.trim(),address:$('ea').value.trim(),notes:$('eo').value.trim()};
+      await api('/rest/v1/fournisseurs?id=eq.'+f.id,{method:'PATCH',body:JSON.stringify(ch)});Object.assign(f,ch);rendre();toast('✅ Enregistré')}
+  }catch(err){toast('⚠️ '+err.message)}
+};
+head();if(tok)charger();else ouvrir();
+</script></body></html>
